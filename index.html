@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlainDraft — Calm Generative Writing &amp; Concept Studio</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta
+    name="description"
+    content="A minimal one-page static application demonstrating core generative AI concepts by turning rough notes into structured, professional drafts."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="PlainDraft home">
+        <svg class="brand-mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.5" />
+          <path d="M6 7H14M6 10H12M6 13H9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">PlainDraft</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#studio">Workspace</a>
+        <a href="#concepts">How it works</a>
+        <a href="#sampling">Token sampling</a>
+      </nav>
+
+      <div class="header-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="mono">Local model</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Generative AI · Practical Application</p>
+          <h1>Turn unorganized notes into clear, structured drafts.</h1>
+          <p class="lead">
+            PlainDraft is a single-page demonstration of generative text synthesis.
+            Paste raw meeting notes or rough thoughts below to see how tokenization,
+            structure inference, and temperature sampling produce calm, readable output—directly in your browser.
+          </p>
+          <div class="hero-actions">
+            <a href="#studio" class="btn btn-primary">Open workspace</a>
+            <a href="#concepts" class="btn btn-secondary">Read how it works</a>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Example transformation">
+          <div class="hero-panel-head">
+            <span class="mono">Example pipeline</span>
+            <span class="mono muted">3 stages</span>
+          </div>
+          <div class="pipeline-list">
+            <div class="pipeline-item">
+              <span class="pipeline-index mono">01</span>
+              <div>
+                <div class="pipeline-title">Input context</div>
+                <p class="pipeline-desc">Raw notes, bullet fragments, dates, owners, and open questions.</p>
+              </div>
+            </div>
+            <div class="pipeline-item">
+              <span class="pipeline-index mono">02</span>
+              <div>
+                <div class="pipeline-title">Semantic extraction</div>
+                <p class="pipeline-desc">Detects decisions, action items, risks, and intended audience.</p>
+              </div>
+            </div>
+            <div class="pipeline-item">
+              <span class="pipeline-index mono">03</span>
+              <div>
+                <div class="pipeline-title">Controlled synthesis</div>
+                <p class="pipeline-desc">Drafts a formatted document calibrated by tone, length, and temperature.</p>
+              </div>
+            </div>
+          </div>
+          <div class="hero-panel-foot mono">
+            <span>Zero external API calls</span>
+            <span>Client-side simulation</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Interactive Generative Workspace -->
+    <section id="studio" class="section section-bordered">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Interactive Workspace</p>
+            <h2>Drafting studio</h2>
+          </div>
+          <p class="section-note">
+            All synthesis runs locally in JavaScript using extracted entities from your input text and probabilistic phrasing controlled by the temperature slider.
+          </p>
+        </div>
+
+        <div class="workspace-card">
+          <!-- Controls bar -->
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="formatSelect" class="control-label">Format</label>
+              <select id="formatSelect" class="select-input">
+                <option value="meeting">Meeting Summary</option>
+                <option value="status">Project Status Update</option>
+                <option value="email">Follow-up Email</option>
+                <option value="brief">Decision Brief</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="toneSelect" class="control-label">Tone</label>
+              <select id="toneSelect" class="select-input">
+                <option value="concise">Concise</option>
+                <option value="formal">Formal</option>
+                <option value="plain">Plain &amp; direct</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="lengthSelect" class="control-label">Length</label>
+              <select id="lengthSelect" class="select-input">
+                <option value="short">Short</option>
+                <option value="standard" selected>Standard</option>
+                <option value="detailed">Detailed</option>
+              </select>
+            </div>
+
+            <div class="control-group control-temp">
+              <div class="temp-header">
+                <label for="tempRange" class="control-label">Temperature</label>
+                <span id="tempValue" class="mono temp-readout">0.3</span>
+              </div>
+              <input
+                id="tempRange"
+                type="range"
+                min="0.1"
+                max="0.9"
+                step="0.1"
+                value="0.3"
+                class="range-input"
+              />
+            </div>
+          </div>
+
+          <!-- Split Input / Output -->
+          <div class="workspace-split">
+            <div class="pane pane-input">
+              <div class="pane-header">
+                <span class="pane-title">Source notes</span>
+                <div class="sample-links">
+                  <button type="button" class="text-btn" data-sample="product">Load product sync</button>
+                  <button type="button" class="text-btn" data-sample="client">Load client call</button>
+                </div>
+              </div>
+
+              <textarea
+                id="sourceInput"
+                class="note-textarea"
+                rows="12"
+                spellcheck="true"
+                placeholder="Paste rough notes, bullets, owners, deadlines, or decisions..."
+              ></textarea>
+
+              <div class="pane-footer">
+                <span id="inputMeta" class="mono muted">0 words · ~0 tokens</span>
+                <div class="pane-actions">
+                  <button type="button" id="clearBtn" class="btn btn-ghost btn-sm">Clear</button>
+                  <button type="button" id="generateBtn" class="btn btn-primary btn-sm">
+                    Generate draft
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pane pane-output">
+              <div class="pane-header">
+                <span class="pane-title">Generated output</span>
+                <div class="output-header-right">
+                  <span id="genStatus" class="mono muted">Ready</span>
+                  <button type="button" id="copyBtn" class="text-btn" disabled>Copy text</button>
+                </div>
+              </div>
+
+              <div id="outputSurface" class="output-surface" role="region" aria-live="polite" aria-label="Generated draft">
+                <p class="output-placeholder">
+                  Choose a format and click <strong>Generate draft</strong> to synthesize a structured document from your source notes.
+                </p>
+              </div>
+
+              <div class="pane-footer">
+                <span id="outputMeta" class="mono muted">0 tokens · temp 0.3</span>
+                <div class="pane-actions">
+                  <button type="button" id="regenerateBtn" class="btn btn-secondary btn-sm" disabled>
+                    Regenerate
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Concepts -->
+    <section id="concepts" class="section section-bordered">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Core Concepts</p>
+            <h2>How generative text models work</h2>
+          </div>
+          <p class="section-note">
+            Rather than retrieving a fixed template verbatim, a generative system predicts structured sequences conditioned on context, instructions, and sampling parameters.
+          </p>
+        </div>
+
+        <div class="concept-grid">
+          <article class="concept-card">
+            <span class="concept-num mono">01 / Representation</span>
+            <h3>Tokenization &amp; context</h3>
+            <p>
+              Input text is broken into subword tokens so the model can measure relationships across an entire note—connecting a name in line one with a deadline mentioned five lines later.
+            </p>
+          </article>
+
+          <article class="concept-card">
+            <span class="concept-num mono">02 / Conditioning</span>
+            <h3>Prompt &amp; structure</h3>
+            <p>
+              Format, tone, and length act as constraints inside the prompt. They steer the probability distribution toward concise executive bullets, formal prose, or a direct follow-up note.
+            </p>
+          </article>
+
+          <article class="concept-card">
+            <span class="concept-num mono">03 / Decoding</span>
+            <h3>Probabilistic sampling</h3>
+            <p>
+              At each step the model scores candidate next words. Low temperature favors predictable, repeatable phrasing; higher temperature flattens scores to allow more varied expression.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Next-Token Probability Explorer -->
+    <section id="sampling" class="section section-bordered">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Concept Explorer</p>
+            <h2>Next-token probability &amp; temperature</h2>
+          </div>
+          <p class="section-note">
+            Select a prompt fragment and move the slider to observe how temperature reshapes candidate probabilities using the softmax function.
+          </p>
+        </div>
+
+        <div class="explorer-card">
+          <div class="explorer-top">
+            <div class="prompt-tabs" role="tablist" aria-label="Prompt contexts">
+              <button type="button" class="prompt-tab active" data-prompt="deadline" role="tab" aria-selected="true">
+                Deadline update
+              </button>
+              <button type="button" class="prompt-tab" data-prompt="decision" role="tab" aria-selected="false">
+                Decision summary
+              </button>
+              <button type="button" class="prompt-tab" data-prompt="risk" role="tab" aria-selected="false">
+                Risk statement
+              </button>
+            </div>
+
+            <div class="explorer-temp">
+              <label for="explorerTemp" class="control-label">Sampling temp</label>
+              <input
+                id="explorerTemp"
+                type="range"
+                min="0.1"
+                max="1.4"
+                step="0.1"
+                value="0.5"
+                class="range-input range-sm"
+              />
+              <span id="explorerTempVal" class="mono temp-readout">0.5</span>
+            </div>
+          </div>
+
+          <div class="prompt-display">
+            <span class="mono muted label-prefix">Prompt</span>
+            <p id="promptText" class="prompt-sentence"></p>
+          </div>
+
+          <div id="tokenBars" class="token-bars" aria-label="Next token probability distribution"></div>
+
+          <div class="explorer-foot mono">
+            <span id="distributionNote">Lower temperature concentrates weight on the most likely token.</span>
+            <span>Softmax(logit / T)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="brand-name-sm">PlainDraft</span>
+        <span class="footer-sep">·</span>
+        <span class="muted">Single-page static demo of generative AI concepts. Runs entirely offline in your browser.</span>
+      </div>
+      <div class="mono muted footer-right">© 2026</div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
